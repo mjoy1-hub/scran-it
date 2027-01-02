@@ -1,0 +1,51 @@
+name: API
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.14.0
+      - run: uv sync --locked
+      - run: uv run ruff check
+      - run: uv run ruff format --check
+      - run: uv run mypy app tests
+      - run: uv run pytest
+
+  image:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # only the push step on main uses this; pull requests from forks get read-only
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/scran-api:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build
+        run: docker build --build-arg APP_VERSION=${{ github.sha }} -t "$IMAGE" apps/api
+      - name: Run it and check the version
+        run: |
+          docker run -d --name api -p 8000:8000 "$IMAGE"
+          curl -sS --fail --retry 15 --retry-delay 1 --retry-all-errors http://localhost:8000/health -o health.json || { docker logs api; exit 1; }
+          cat health.json
+          jq -e '.status == "ok" and .version == "${{ github.sha }}"' health.json
+      # Push the exact image that was just tested rather than building it again.
+      - name: Publish
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE"

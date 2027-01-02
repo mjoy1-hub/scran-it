@@ -19,8 +19,8 @@ Status moves from **Not started** to **Seen** to **Used** to **Can explain**. Th
 
 | Concept | The question it answers | Week | Status |
 |---|---|---|---|
-| Image and container | What exactly are we shipping to Azure? | 1 | Not started |
-| Layers and caching | Why is this build slow, or this image huge? | 1 | Not started |
+| [Image and container](images-containers-and-layers.md) | What exactly are we shipping to Azure? | 1 | Used |
+| [Layers and caching](images-containers-and-layers.md) | Why is this build slow, or this image huge? | 1 | Used |
 | Docker Compose | How do I run the whole thing on my PC? | 3 | Not started |
 | [FastAPI routes and Pydantic models](fastapi-routes-and-pydantic.md) | How does a request become checked, typed data? | 1 | Used |
 | Dependencies | How does every endpoint check who is signed in? | 2 | Not started |
