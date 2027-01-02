@@ -14,5 +14,5 @@ class Health(BaseModel):
 
 @app.get("/health")
 def health() -> Health:
-    # The deploy sets APP_VERSION to the commit, so we can prove which build is live.
+    # The image build sets APP_VERSION to the commit, so we can prove which build is live.
     return Health(version=os.environ.get("APP_VERSION", "dev"))
